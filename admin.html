@@ -79,6 +79,17 @@ button.delete{background:#a93636;color:white}
 <input id="stock" type="number" min="0" placeholder="الكمية المتاحة">
 <input id="imageUrl" type="url" placeholder="رابط صورة المنتج">
 
+<input
+ id="imageFile"
+ type="file"
+ accept="image/jpeg,image/png,image/webp"
+>
+
+<button type="button" class="secondary" id="uploadImageBtn">
+ رفع الصورة من الجهاز
+</button>
+
+<p id="imageUploadStatus"></p>
 <label>
 <input id="active" type="checkbox" checked style="width:auto">
  المنتج نشط
