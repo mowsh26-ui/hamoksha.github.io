@@ -116,7 +116,68 @@ SUPABASE_KEY
 const $ = id => document.getElementById(id);
 
 let editingId = null;
+// استعادة كلمة المرور
+$('forgotBtn').addEventListener('click', async () => {
+ const email = $('email').value.trim();
 
+ if (!email) {
+  message('اكتب بريدك الإلكتروني الأول');
+  return;
+ }
+
+ message('جاري إرسال رابط الاستعادة...');
+
+ const { error } = await supabase.auth.resetPasswordForEmail(email, {
+  redirectTo: 'https://mowsh26-ui.github.io/hamoksha.github.io/admin.html'
+ });
+
+ if (error) {
+  message('خطأ: ' + error.message);
+ } else {
+  message('تم إرسال رابط الاستعادة إلى بريدك الإلكتروني');
+ }
+});
+
+// اكتشاف رابط الاستعادة وإظهار شاشة كلمة المرور الجديدة
+supabase.auth.onAuthStateChange((event, session) => {
+ if (event === 'PASSWORD_RECOVERY') {
+  $('loginBox').style.display = 'none';
+  $('dashboard').style.display = 'none';
+  $('resetBox').style.display = 'block';
+ }
+});
+
+// حفظ كلمة المرور الجديدة
+$('updatePasswordBtn').addEventListener('click', async () => {
+ const password = $('newPassword').value;
+ const confirm = $('confirmPassword').value;
+
+ if (password.length < 8) {
+  message('كلمة المرور لازم تكون 8 أحرف على الأقل');
+  return;
+ }
+
+ if (password !== confirm) {
+  message('كلمتا المرور غير متطابقتين');
+  return;
+ }
+
+ message('جاري تحديث كلمة المرور...');
+
+ const { error } = await supabase.auth.updateUser({
+  password: password
+ });
+
+ if (error) {
+  message('تعذر تحديث كلمة المرور: ' + error.message);
+  return;
+ }
+
+ $('resetBox').style.display = 'none';
+ $('loginBox').style.display = 'block';
+ $('password').value = '';
+ message('تم تغيير كلمة المرور بنجاح. سجل دخولك الآن.');
+});
 function message(text){
  $('message').textContent = text;
 }
